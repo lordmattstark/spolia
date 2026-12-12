@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self'; script-src 'self'; font-src 'self'">
+<title>Spolia</title>
+<link rel="stylesheet" href="clips.css">
+</head>
+<body>
+<header class="barre">
+  <div class="marque"><img src="icone.png" alt=""><b>Spo<span>lia</span></b></div>
+  <div class="titre-vod" id="titre-vod"></div>
+  <button class="discret" id="btn-nouveau" hidden>↩ Nouvelle VOD</button>
+  <button class="discret" id="btn-aide">❓ Aide</button>
+</header>
+
+<!-- 1. Accueil -->
+<main id="ecran-accueil" class="ecran">
+  <div class="accueil">
+    <h1>Les meilleurs moments de ton live,<br><span>prêts pour TikTok.</span></h1>
+    <p class="lead">Colle le lien de ta VOD Twitch : le logiciel repère tes kills, tes réactions au micro et les moments où le chat s'enflamme, puis fabrique des clips verticaux avec ta facecam et des sous-titres.</p>
+    <div class="saisie">
+      <input id="entree" type="text" placeholder="https://www.twitch.tv/videos/…" spellcheck="false" autocomplete="off">
+      <button class="go" id="btn-analyser">🔍 Trouver les meilleurs moments</button>
+    </div>
+    <p class="ou">ou <button class="lien" id="btn-fichier">choisis une vidéo enregistrée sur ton PC</button> (OBS, etc.)</p>
+    <div class="options">
+      <label>Nombre de clips
+        <select id="opt-nombre"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Durée maximum
+        <select id="opt-duree"><option value="30">30 s</option><option value="45" selected>45 s</option><option value="60">60 s</option></select></label>
+      <label>Jeu
+        <select id="opt-jeu"><option value="cs2">Counter-Strike 2 (fil des kills)</option><option value="minecraft">Minecraft (journaux du serveur)</option><option value="autre">Autre jeu / discussion</option></select></label>
+    </div>
+    <div class="options mc" id="options-mc" hidden>
+      <label>Ton pseudo sur le serveur
+        <input id="opt-pseudo" type="text" value="" placeholder="Pseudo Minecraft" spellcheck="false" autocomplete="off"></label>
+      <label>Journaux du serveur (dossier logs)
+        <button class="lien choisir-journaux" id="btn-journaux">📂 Choisir les fichiers .log / .log.gz</button>
+        <small id="nb-journaux">Aucun fichier choisi</small></label>
+      <label>Décalage (secondes)
+        <input id="opt-decalage" type="number" value="0" step="5" title="Si les clips tombent trop tôt, mets un nombre positif ; trop tard, un nombre négatif."></label>
+    </div>
+    <p class="note mc" id="note-mc" hidden>Les journaux se téléchargent sur le panel du serveur : Fichiers › logs › prends <b>latest.log</b> et les fichiers <b>.log.gz</b> du jour du live. Le logiciel y lit tes morts, tes combats contre d'autres joueurs, les boss et tes succès, à la seconde près.</p>
+    <p class="note">Les VOD Twitch restent en ligne 14 jours (60 jours avec Twitch Turbo/Partenaire) : pense à faire tes clips avant.</p>
+  </div>
+</main>
+
+<!-- 2. Analyse -->
+<main id="ecran-analyse" class="ecran" hidden>
+  <div class="carte analyse">
+    <h2>Analyse en cours…</h2>
+    <p class="sous" id="analyse-titre"></p>
+    <ol class="etapes" id="etapes">
+      <li>Informations de la vidéo</li>
+      <li>Téléchargement (qualité légère)</li>
+      <li>Chat Twitch</li>
+      <li>Son : cris et réactions</li>
+      <li>Fil des kills / journaux Minecraft</li>
+      <li>Choix des meilleurs moments</li>
+    </ol>
+    <div class="barre-prog"><i id="analyse-barre"></i></div>
+    <p class="sous" id="analyse-detail"></p>
+    <button class="discret" id="btn-arreter-analyse">Arrêter</button>
+  </div>
+</main>
+
+<!-- 3. Résultats -->
+<main id="ecran-resultats" class="ecran resultats" hidden>
+  <section class="liste">
+    <div class="liste-tete">
+      <b id="nb-moments"></b>
+      <button class="lien" id="btn-tout">Tout cocher</button>
+    </div>
+    <div id="moments"></div>
+  </section>
+  <section class="droite">
+    <div class="apercu">
+      <video id="video" controls preload="metadata"></video>
+      <div class="reglage-clip" id="reglage-clip">
+        <span>Début</span><button data-d="-5">−5 s</button><button data-d="5">+5 s</button>
+        <b id="duree-clip"></b>
+        <span>Fin</span><button data-f="-5">−5 s</button><button data-f="5">+5 s</button>
+        <button class="discret" id="btn-rejouer">▶ Revoir</button>
+      </div>
+    </div>
+    <div class="page">
+      <div class="page-tete">
+        <h3>Mise en page du clip</h3>
+        <label class="bascule"><input type="checkbox" id="opt-cam" checked> Facecam en haut</label>
+        <label class="bascule"><input type="checkbox" id="opt-st" checked> Sous-titres auto</label>
+        <label class="bascule viral" title="Titre accroche, zooms et flash sur les kills, sous-titres animés, temps morts coupés, barre de progression, et texte TikTok prêt à coller"><input type="checkbox" id="opt-viral" checked> ✨ Montage viral IA</label>
+      </div>
+      <div class="page-corps">
+        <div class="cadre-image" id="cadre-image">
+          <img id="image-page" alt="">
+          <div class="rect" id="rect-cam"><span>Facecam</span><i class="poignee"></i></div>
+          <div class="rect jeu" id="rect-jeu"><span>Jeu</span></div>
+        </div>
+        <div class="aide-page">
+          <p><b>1.</b> Place le cadre violet sur ta facecam (glisse-le, et tire le coin pour la taille).</p>
+          <p><b>2.</b> Choisis la partie du jeu à garder :</p>
+          <input type="range" id="jeu-x" min="0" max="1" step="0.01" value="0.5">
+          <div class="mini" id="mini"><div class="mini-cam"></div><div class="mini-jeu"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="exporter">
+      <span id="resume-export"></span>
+      <button class="go" id="btn-exporter">⬇ Exporter les clips</button>
+    </div>
+  </section>
+</main>
+
+<!-- Fenêtres -->
+<div class="voile" id="fen-outils" hidden>
+  <div class="carte">
+    <h2>Première installation</h2>
+    <p>Spolia a besoin de quelques outils gratuits pour lire Twitch, découper les vidéos et écrire les sous-titres. Ils se téléchargent une seule fois (environ <b id="taille-outils"></b>).</p>
+    <ul id="liste-outils" class="liste-outils"></ul>
+    <div class="barre-prog"><i id="outils-barre"></i></div>
+    <p class="sous" id="outils-detail"></p>
+    <button class="go" id="btn-installer">Installer</button>
+  </div>
+</div>
+
+<div class="voile" id="fen-export" hidden>
+  <div class="carte">
+    <h2 id="export-titre">Export des clips</h2>
+    <p class="sous" id="export-detail"></p>
+    <div class="barre-prog"><i id="export-barre"></i></div>
+    <div id="export-fin" hidden>
+      <p id="export-resultat"></p>
+      <button class="go" id="btn-dossier">📂 Ouvrir le dossier des clips</button>
+      <button class="discret" id="btn-fermer-export">Fermer</button>
+    </div>
+    <button class="discret" id="btn-arreter-export">Arrêter</button>
+  </div>
+</div>
+
+<div class="voile" id="fen-aide" hidden>
+  <div class="carte aide">
+    <h2>Comment ça marche ?</h2>
+    <ol>
+      <li><b>Colle le lien de ta VOD</b> Twitch (sur Twitch : ta chaîne › Vidéos › clic sur la VOD › copie l'adresse) ou choisis un enregistrement sur ton PC.</li>
+      <li><b>L'analyse</b> télécharge la VOD en qualité légère, puis cherche :
+        <ul><li>🔫 tes kills sur CS2 (les lignes encadrées en rouge du fil des kills, en haut à droite) ;</li>
+        <li>⛏️ sur Minecraft : tes morts, tes combats contre d'autres joueurs, les boss et tes succès, lus dans les journaux du serveur ;</li>
+        <li>🎤 tes réactions : quand tu cries ou que le son s'emballe ;</li>
+        <li>💬 le chat qui s'enflamme (beaucoup de messages, « POG », « KEKW », « mdr »…).</li></ul></li>
+      <li><b>Vérifie les moments</b> : clique sur un moment pour le revoir, ajuste le début et la fin, décoche ceux que tu ne veux pas.</li>
+      <li><b>Place ta facecam</b> une seule fois : le réglage est gardé pour la prochaine fois.</li>
+      <li><b>✨ Montage viral IA</b> (coché par défaut) : titre accroche au début, temps morts coupés, zoom et flash sur chaque kill, sous-titres animés, barre de progression, et un fichier texte avec titre, description et hashtags à coller sur TikTok.</li>
+      <li><b>Exporte</b> : chaque clip est téléchargé en HD, monté en vertical 1080×1920 avec sous-titres, et rangé dans <b>Vidéos › Spolia</b>.</li>
+    </ol>
+    <p class="sous">Astuce : sur CS2, garde le fil des kills à sa place par défaut (en haut à droite) pour que la détection marche bien. Pour Minecraft, choisis « Minecraft » et donne les journaux du serveur (panel › Fichiers › logs). Pour un autre jeu, choisis « Autre jeu » : seuls le son et le chat comptent.</p>
+    <p class="sous">Spolia est un logiciel libre (licence MIT) · <button class="lien" data-lien="https://github.com/lordmattstark/spolia">Code source sur GitHub</button></p>
+    <button class="go" id="btn-fermer-aide">J'ai compris</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="clips.js"></script>
+</body>
+</html>

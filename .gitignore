@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+# Local test media and generated clips
+*.mp4
+*.mkv
+*.mov
+*.ts
+*.flv
+*.webm
+*.bin

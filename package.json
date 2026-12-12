@@ -1,0 +1,35 @@
+{
+  "name": "spolia",
+  "productName": "Spolia",
+  "version": "1.3.0",
+  "description": "Finds the best moments of a Twitch VOD (audio peaks, chat hype, CS2 kill feed, Minecraft server logs) and renders vertical 9:16 clips with facecam and burned-in subtitles. 100% local.",
+  "author": "lordmattstark",
+  "license": "MIT",
+  "homepage": "https://github.com/lordmattstark/spolia#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/lordmattstark/spolia.git" },
+  "bugs": { "url": "https://github.com/lordmattstark/spolia/issues" },
+  "keywords": ["twitch", "vod", "clips", "tiktok", "shorts", "reels", "highlights", "ffmpeg", "whisper", "electron", "cs2", "minecraft"],
+  "private": true,
+  "main": "main.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check.js",
+    "build": "electron-builder --win zip --x64 --publish never -c.win.signAndEditExecutable=false"
+  },
+  "devDependencies": {
+    "electron": "44.6.0",
+    "electron-builder": "26.17.0"
+  },
+  "build": {
+    "appId": "io.github.lordmattstark.spolia",
+    "productName": "Spolia",
+    "executableName": "Spolia",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**/*", "moteur/**/*", "package.json"],
+    "asarUnpack": ["moteur/Bricolage-Bold.ttf"],
+    "asar": true,
+    "electronLanguages": ["fr", "en-US"],
+    "win": { "target": [{ "target": "zip", "arch": ["x64"] }], "icon": "build/icon.png", "artifactName": "Spolia-${version}-win-x64.${ext}" }
+  }
+}
